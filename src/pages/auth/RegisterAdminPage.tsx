@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Button, Input, Typography } from 'antd';
+import { Button, Input, Typography, message } from 'antd';
 import { UserOutlined, MailOutlined, LockOutlined, EyeInvisibleOutlined, EyeTwoTone } from '@ant-design/icons';
+import axios from 'axios';
 
 const { Title, Text, Link } = Typography;
 
@@ -9,6 +10,7 @@ const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const [fullNameError, setFullNameError] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -63,7 +65,7 @@ const RegisterPage: React.FC = () => {
     return true;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const isFullNameValid = validateFullName(fullName);
@@ -71,83 +73,70 @@ const RegisterPage: React.FC = () => {
     const isPasswordValid = validatePassword(password);
     const isConfirmValid = validateConfirmPassword(confirmPassword);
 
-    if (isFullNameValid && isEmailValid && isPasswordValid && isConfirmValid) {
-      console.log('Đăng ký thành công:', { fullName, email, password });
-      // Gọi API đăng ký ở đây
-      // axios.post('/api/register', { fullName, email, password })
+    if (!isFullNameValid || !isEmailValid || !isPasswordValid || !isConfirmValid) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Bước 1: Lấy danh sách user hiện tại để tính id mới
+      const getResponse = await axios.get('http://localhost:3001/user');
+      const users = getResponse.data;
+
+      const newId = users.length > 0 ? Math.max(...users.map((u: any) => u.id)) + 1 : 0;
+
+      // Bước 2: Tạo user mới
+      const newUser = {
+        id: newId,
+        username: fullName.trim(),  // Lưu họ tên vào username
+        password: password,         // Lưu mật khẩu (trong thực tế nên hash!)
+      };
+
+      // Bước 3: POST user mới vào db.json
+      await axios.post('http://localhost:3001/user', newUser);
+
+      message.success('Đăng ký thành công! Bạn có thể đăng nhập ngay.');
+      
+      // Reset form
+      setFullName('');
+      setEmail('');
+      setPassword('');
+      setConfirmPassword('');
+
+      // Có thể redirect về trang login
+      // navigate('/admin-login');
+
+    } catch (error: any) {
+      console.error('Lỗi đăng ký:', error);
+      if (error.response?.status === 400) {
+        message.error('Dữ liệu không hợp lệ!');
+      } else {
+        message.error('Đã có lỗi xảy ra. Vui lòng thử lại!');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
-      {/* Header với logo */}
+      {/* Header */}
       <header
-              style={{
-                height: '90px',
-                padding: '0 60px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: '#ffffff',
-                borderBottom: '1px solid #f0f0f0',
-              }}
-            >
-              {/* Logo bên trái */}
-              <img
-                src="../img/logo-auth.png"
-                alt="RikkeiEdu"
-                style={{ height: '60px', width: 'auto' }}
-              />
-      
-              {/* 3 button bên phải */}
-              <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                <Button
-                  type="default"
-                  size="large"
-                  style={{
-                    fontWeight: 500,
-                    border: '2px solid #c41d3d',
-                    color: '#c41d3d',
-                    backgroundColor: '#ffffff',
-                  }}
-                  href="/admin-login"  // Thay bằng route thực tế hoặc onClick
-                >
-                  Admin
-                </Button>
-      
-                <Button
-                  type="default"
-                  size="large"
-                  style={{
-                    fontWeight: 500,
-                    border: '2px solid #c41d3d',
-                    color: '#c41d3d',
-                    backgroundColor: '#ffffff',
-                  }}
-                  href="/user-login"  // Thay bằng route thực tế
-                >
-                  User
-                </Button>
-      
-                <Button
-                  type="primary"
-                  size="large"
-                  style={{
-                    fontWeight: 500,
-                    backgroundColor: '#c41d3d',
-                    borderColor: '#c41d3d',
-                  }}
-                  href="/company-login"  // Thay bằng route thực tế
-                >
-                  Company
-                </Button>
-              </div>
-            </header>
-      
+        style={{
+          height: '90px',
+          padding: '0 60px',
+          display: 'flex',
+          alignItems: 'center',
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #f0f0f0',
+        }}
+      >
+        <img src="../img/logo-auth.png" alt="RikkeiEdu" style={{ height: '60px', width: 'auto' }} />
+      </header>
 
-      {/* Nội dung chính chia 2 cột */}
+      {/* Nội dung chính */}
       <div style={{ flex: 1, display: 'flex', minHeight: 'calc(100vh - 90px)' }}>
-        {/* Cột trái: Tiêu đề + Form đăng ký */}
         <div
           style={{
             flex: 1,
@@ -156,34 +145,17 @@ const RegisterPage: React.FC = () => {
             flexDirection: 'column',
             justifyContent: 'center',
             backgroundColor: '#ffffff',
-            borderRight:'1px solid black',
+            borderRight: '1px solid #e0e0e0',
           }}
         >
-          <Title
-            level={3}
-            style={{
-              fontSize: '30px',
-              fontWeight: 600,
-              color: '#333333',
-              lineHeight: '1.4',
-              margin: '0 0 40px 0',
-            }}
-          >
+          <Title level={3} style={{ fontSize: '30px', fontWeight: 600, color: '#333333', lineHeight: '1.4', margin: '0 0 40px 0' }}>
             ADMIN CV MANAGEMENT
           </Title>
 
           <form onSubmit={handleSubmit} style={{ maxWidth: '400px', width: '100%' }} noValidate>
             {/* Họ tên */}
             <div style={{ marginBottom: '24px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 500,
-                  color: '#333333',
-                  fontSize: '14px',
-                }}
-              >
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: '#333333', fontSize: '14px' }}>
                 Họ tên
               </label>
               <Input
@@ -194,26 +166,13 @@ const RegisterPage: React.FC = () => {
                 onChange={(e) => setFullName(e.target.value)}
                 onBlur={(e) => validateFullName(e.target.value)}
                 status={fullNameError ? 'error' : ''}
-                style={{ width: '100%' }}
               />
-              {fullNameError && (
-                <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>
-                  {fullNameError}
-                </div>
-              )}
+              {fullNameError && <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>{fullNameError}</div>}
             </div>
 
-            {/* Email */}
+            {/* Email (hiện tại không lưu vào db.json, nhưng vẫn giữ để validate) */}
             <div style={{ marginBottom: '24px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 500,
-                  color: '#333333',
-                  fontSize: '14px',
-                }}
-              >
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: '#333333', fontSize: '14px' }}>
                 Email
               </label>
               <Input
@@ -224,26 +183,13 @@ const RegisterPage: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 onBlur={(e) => validateEmail(e.target.value)}
                 status={emailError ? 'error' : ''}
-                style={{ width: '100%' }}
               />
-              {emailError && (
-                <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>
-                  {emailError}
-                </div>
-              )}
+              {emailError && <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>{emailError}</div>}
             </div>
 
             {/* Password */}
             <div style={{ marginBottom: '24px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 500,
-                  color: '#333333',
-                  fontSize: '14px',
-                }}
-              >
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: '#333333', fontSize: '14px' }}>
                 Password
               </label>
               <Input.Password
@@ -255,26 +201,13 @@ const RegisterPage: React.FC = () => {
                 onBlur={(e) => validatePassword(e.target.value)}
                 status={passwordError ? 'error' : ''}
                 iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                style={{ width: '100%' }}
               />
-              {passwordError && (
-                <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>
-                  {passwordError}
-                </div>
-              )}
+              {passwordError && <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>{passwordError}</div>}
             </div>
 
             {/* Confirm Password */}
             <div style={{ marginBottom: '24px' }}>
-              <label
-                style={{
-                  display: 'block',
-                  marginBottom: '8px',
-                  fontWeight: 500,
-                  color: '#333333',
-                  fontSize: '14px',
-                }}
-              >
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: '#333333', fontSize: '14px' }}>
                 Confirm password
               </label>
               <Input.Password
@@ -286,13 +219,8 @@ const RegisterPage: React.FC = () => {
                 onBlur={(e) => validateConfirmPassword(e.target.value)}
                 status={confirmPasswordError ? 'error' : ''}
                 iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                style={{ width: '100%' }}
               />
-              {confirmPasswordError && (
-                <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>
-                  {confirmPasswordError}
-                </div>
-              )}
+              {confirmPasswordError && <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '6px' }}>{confirmPasswordError}</div>}
             </div>
 
             {/* Nút Đăng ký */}
@@ -302,6 +230,7 @@ const RegisterPage: React.FC = () => {
                 htmlType="submit"
                 block
                 size="large"
+                loading={loading}
                 style={{
                   backgroundColor: '#c41d3d',
                   borderColor: '#c41d3d',
@@ -314,18 +243,11 @@ const RegisterPage: React.FC = () => {
               </Button>
             </div>
 
-            {/* Link phụ */}
-            <div
-              style={{
-                textAlign: 'center',
-                marginTop: '32px',
-                fontSize: '14px',
-                color: '#666666',
-              }}
-            >
+            {/* Link đăng nhập */}
+            <div style={{ textAlign: 'center', marginTop: '32px', fontSize: '14px', color: '#666666' }}>
               <Text>
                 Bạn đã có tài khoản?{' '}
-                <Link href="#" style={{ color: '#BC2228' }}>
+                <Link href="/admin-login" style={{ color: '#BC2228' }}>
                   Đăng nhập
                 </Link>
               </Text>
@@ -333,7 +255,7 @@ const RegisterPage: React.FC = () => {
           </form>
         </div>
 
-        {/* Cột phải: Hình minh họa */}
+        {/* Hình minh họa */}
         <div
           style={{
             flex: 1,
@@ -345,13 +267,9 @@ const RegisterPage: React.FC = () => {
           }}
         >
           <img
-            src="../img/image-admin-auth.png"  
-            alt="RikkeiEdu"
-            style={{
-              maxWidth: '100%',
-              maxHeight: '100%',
-              objectFit: 'contain',
-            }}
+            src="../img/image-admin-auth.png"
+            alt="Admin Registration"
+            style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
           />
         </div>
       </div>

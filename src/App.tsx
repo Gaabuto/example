@@ -1,10 +1,11 @@
 import React from 'react'
-import LoginPage from './pages/auth/RegisterCompanyPage'
+import { RouterProvider } from 'react-router-dom'
+import { router } from './routers/router'
 
 function App() {
   return (
     <div>
-      <LoginPage></LoginPage>
+      <RouterProvider router={router}></RouterProvider>
     </div>
   )
 }

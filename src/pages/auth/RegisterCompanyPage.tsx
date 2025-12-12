@@ -51,67 +51,21 @@ const RegisterEmployerPage: React.FC = () => {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
       {/* Header với logo */}
      <header
-             style={{
-               height: '90px',
-               padding: '0 60px',
-               display: 'flex',
-               alignItems: 'center',
-               justifyContent: 'space-between',
-               backgroundColor: '#ffffff',
-               borderBottom: '1px solid #f0f0f0',
-             }}
-           >
-             {/* Logo bên trái */}
-             <img
-               src="../img/logo-auth.png"
-               alt="RikkeiEdu"
-               style={{ height: '60px', width: 'auto' }}
-             />
-     
-             {/* 3 button bên phải */}
-             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-               <Button
-                 type="default"
-                 size="large"
-                 style={{
-                   fontWeight: 500,
-                   border: '2px solid #c41d3d',
-                   color: '#c41d3d',
-                   backgroundColor: '#ffffff',
-                 }}
-                 href="/admin-login"  // Thay bằng route thực tế hoặc onClick
-               >
-                 Admin
-               </Button>
-     
-               <Button
-                 type="default"
-                 size="large"
-                 style={{
-                   fontWeight: 500,
-                   border: '2px solid #c41d3d',
-                   color: '#c41d3d',
-                   backgroundColor: '#ffffff',
-                 }}
-                 href="/user-login"  // Thay bằng route thực tế
-               >
-                 User
-               </Button>
-     
-               <Button
-                 type="primary"
-                 size="large"
-                 style={{
-                   fontWeight: 500,
-                   backgroundColor: '#c41d3d',
-                   borderColor: '#c41d3d',
-                 }}
-                 href="/company-login"  // Thay bằng route thực tế
-               >
-                 Company
-               </Button>
-             </div>
-           </header>
+        style={{
+          height: '90px',
+          padding: '0 60px',
+          display: 'flex',
+          alignItems: 'center',
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #f0f0f0',
+        }}
+      >
+        <img
+          src="../img/logo-auth.png"
+          alt="RikkeiEdu"
+          style={{ height: '60px', width: 'auto' }}
+        />
+      </header>
      
       {/* Nội dung chính */}
       <div style={{ flex: 1, padding: '0px 60px', backgroundColor: '#ffffff' }}>

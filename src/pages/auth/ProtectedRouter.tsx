@@ -5,7 +5,7 @@ import { Navigate } from 'react-router-dom';
 export default function ProtectedRouter({ children }: { children: React.ReactNode }) {
   const user = localStorage.getItem("currentUser") || sessionStorage.getItem("currentUser");
 
-  if (!user) {
+  if (user) {
     return <Navigate to="/" replace />;
   }
 

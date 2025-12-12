@@ -1,44 +1,60 @@
 import { createBrowserRouter } from "react-router-dom";
 import ProtectedRouter from "../pages/auth/ProtectedRouter";
-import LoginPage from "../pages/auth/LoginUserPage";
+import LoginUser from "../pages/auth/LoginUserPage";
+import LoginAdmin from "../pages/auth/LoginAdminPage";
+import LoginCompany from "../pages/auth/LoginCompanyPage";
+import RegisterUser from "../pages/auth/RegisterUserPage";
+import RegisterAdmin from "../pages/auth/RegisterAdminPage";
+import RegisterCompany from "../pages/auth/RegisterCompanyPage";
 
 export const router = createBrowserRouter([
   {
-    path: "/",
+    path: "/login/user",
+    element: 
+    (
+    <ProtectedRouter>
+      <LoginUser />
+      </ProtectedRouter>),
+  },
+   {
+    path: "/login/admin",
     element:
-      <Home />
+    (
+    <ProtectedRouter>
+    <LoginAdmin />
+    </ProtectedRouter>)
+  },
+   {
+    path: "/login/company",
+    element:
+    (
+    <ProtectedRouter>
+    <LoginCompany />
+    </ProtectedRouter>),
   },
   {
-    path: "/home",
-    element: (
-      <ProtectedRouter>
-        <Home />
-      </ProtectedRouter>
-    ),
+    path: "/register/user",
+    element: 
+    (
+    <ProtectedRouter>
+    <RegisterUser />
+    </ProtectedRouter>)
   },
   {
-    path: "/login",
-    element: <Login />,
+    path: "/register/admin",
+    element: 
+    (
+    <ProtectedRouter>
+    <RegisterAdmin />
+    </ProtectedRouter>),
   },
   {
-    path: "/register",
-    element: <RegisterForm />,
-  },
-  {
-    path: "/category",
-    element: (
-      <ProtectedRouter>
-        <CategoryManagement />
-      </ProtectedRouter>
-    ),
-  },
-  {
-    path: "/product",
-    element: (
-      <ProtectedRouter>
-        <ProductManagement />
-      </ProtectedRouter>
-    ),
-  },
+    path: "/register/company",
+    element: 
+    (
+    <ProtectedRouter>
+    <RegisterCompany />
+    </ProtectedRouter>),
+  }
 ]);
 export default router;
